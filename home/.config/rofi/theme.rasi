@@ -1,0 +1,66 @@
+* {
+    base:     #0f1a20;
+    surface0: #1a2830;
+    surface1: #1a2830;
+    surface2: #28383f;
+    overlay:  #4a5860;
+    subtext:  #8a9aa2;
+    text:     #c8d0d5;
+    white:    #f8f8f2;
+    accent:   #fcfaf1;
+
+    background-color: transparent;
+    text-color:       @text;
+    border-color:     @accent;
+}
+
+window {
+    width:            520px;
+    background-color: @base;
+    border:           2px;
+    border-color:     @accent;
+    border-radius:    0;
+    padding:          14px;
+}
+
+mainbox {
+    children: [ inputbar, message, listview, mode-switcher ];
+    spacing:  10px;
+}
+
+inputbar {
+    background-color: @surface0;
+    padding:          8px 12px;
+    border-radius:    0;
+    children:         [ prompt, entry ];
+}
+prompt   { text-color: @accent; padding: 0 8px 0 0; }
+entry    { placeholder: "search…"; placeholder-color: @overlay; }
+
+listview {
+    lines:            8;
+    fixed-height:     true;
+    dynamic:          true;
+    scrollbar:        false;
+    spacing:          4px;
+}
+element {
+    padding:          6px 10px;
+    border-radius:    0;
+}
+element normal.normal    { text-color: @subtext; }
+element selected.normal  { background-color: @surface1; text-color: @white; }
+element-icon             { size: 1.2em; padding: 0 8px 0 0; }
+element-text             { text-color: inherit; vertical-align: 0.5; }
+
+mode-switcher { spacing: 4px; }
+button {
+    padding:          4px 10px;
+    border-radius:    0;
+    background-color: @surface0;
+    text-color:       @overlay;
+}
+button selected {
+    background-color: @accent;
+    text-color:       @white;
+}

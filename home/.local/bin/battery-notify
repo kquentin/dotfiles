@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# notify at 15/10/5% while discharging.
+# one fires once per cycle.
+
+# no set -e: notify-send failure must not kill the daemon.
+set -uo pipefail
+
+readonly ICON="/usr/share/icons/breeze/status/22/battery-010.svg"
+readonly STATE="${XDG_RUNTIME_DIR:-/tmp}/battery-notify.last"
+readonly INTERVAL=60
+
+readonly THRESHOLDS=(5 10 15)
+readonly -A URGENCY=([5]=critical [10]=critical [15]=normal)
+
+# either BAT0 or BAT1, depending on the machine.
+BATTERY=$(find /sys/class/power_supply -maxdepth 1 -name 'BAT*' | sort | head -1)
+readonly BATTERY
+if [[ -z "${BATTERY}" ]]; then
+  printf '%s\n' "battery-notify: no battery found" >&2
+  exit 0
+fi
+
+notify() {
+  local level="$1"
+  local urgency="$2"
+  notify-send -u "${urgency}" -i "${ICON}" -a battery \
+    "Low battery: ${level}%" \
+    "Plug in the charger."
+}
+
+printf '%s\n' 100 > "${STATE}"
+
+while true; do
+  status=$(< "${BATTERY}/status")
+  capacity=$(< "${BATTERY}/capacity")
+  notified=$(< "${STATE}")
+
+  if [[ "${status}" != "Discharging" ]]; then
+    printf '%s\n' 100 > "${STATE}"
+  elif [[ "${capacity}" =~ ^[0-9]+$ ]]; then
+    for threshold in "${THRESHOLDS[@]}"; do
+      if (( capacity <= threshold && notified > threshold )); then
+        notify "${threshold}" "${URGENCY[${threshold}]}"
+        printf '%s\n' "${threshold}" > "${STATE}"
+        break
+      fi
+    done
+  fi
+
+  sleep "${INTERVAL}"
+done

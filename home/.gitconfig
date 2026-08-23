@@ -1,0 +1,22 @@
+[user]
+	name = FIXME
+	email = FIXME
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[push]
+	autoSetupRemote = true
+
+[commit]
+	verbose = true
+
+[merge]
+	ff = false
+
+[core]
+	autocrlf = false
+	eol = lf

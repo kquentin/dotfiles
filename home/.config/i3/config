@@ -1,0 +1,158 @@
+set $mod Mod4
+font pango:MesloLGS NF 10
+
+set $crust    #080d10
+set $base     #0f1a20
+set $surface1 #1a2830
+set $surface2 #28383f
+set $overlay  #4a5860
+set $subtext  #8a9aa2
+set $text     #c8d0d5
+set $white    #f8f8f2
+set $accent   #fcfaf1
+
+gaps inner 8
+gaps outer 0
+smart_gaps on
+smart_borders on
+default_border pixel 3
+default_floating_border pixel 3
+
+#                       border    background text     indicator child_border
+client.focused          $accent   $surface2  $white   $accent   $accent
+client.focused_inactive $surface1 $surface1  $subtext $surface1 $surface1
+client.unfocused        $crust    $crust     $overlay $crust    $crust
+client.urgent           $accent      $accent       $white   $accent      $accent
+client.placeholder      $base     $base      $text    $base     $base
+client.background       $base
+
+exec --no-startup-id dex --autostart --environment i3
+exec --no-startup-id xss-lock --transfer-sleep-lock -- ~/.local/bin/lock
+exec --no-startup-id nm-applet
+exec --no-startup-id blueman-applet
+exec --no-startup-id diodon
+exec --no-startup-id nitrogen --restore
+exec --no-startup-id dunst
+exec --no-startup-id ~/.local/bin/battery-notify
+exec_always --no-startup-id picom --experimental-backends --config ~/.config/picom/picom.conf
+exec_always --no-startup-id ~/.config/polybar/launch.sh
+
+# $wsN, not "number N": the workspace has to be created with its icon in the name.
+set $ws1  "1: "
+set $ws2  "2: "
+set $ws3  "3: "
+set $ws4  "4: "
+set $ws5  "5: "
+set $ws6  "6: "
+set $ws7  "7: "
+set $ws8  "8: "
+set $ws9  "9: "
+set $ws10 "10: "
+
+assign [class="Alacritty" instance="Alacritty"] $ws1
+assign [class="firefox-esr"]                    $ws2
+assign [class="dev.zed.Zed"]                    $ws3
+assign [class="Thunar"]                         $ws4
+assign [class="(?i)^slack$"]                    $ws5
+assign [class="teams-for-linux"]                $ws5
+assign [class="Chromium-Monochrome"]            $ws6
+
+exec --no-startup-id alacritty
+exec --no-startup-id firefox-esr
+exec --no-startup-id zed
+exec --no-startup-id thunar
+exec --no-startup-id chromium --app=https://monochrome.tf --class=Chromium-Monochrome
+# wait for the startup apps to open before landing on ws1.
+exec --no-startup-id sh -c "sleep 3 && i3-msg 'workspace $ws1'"
+
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +10%
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10%
+bindsym XF86AudioMute        exec --no-startup-id pactl set-sink-mute   @DEFAULT_SINK@ toggle
+bindsym XF86AudioMicMute     exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle
+
+bindsym XF86MonBrightnessUp   exec --no-startup-id brightnessctl set +5%
+bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 5%-
+
+bindsym Print exec flameshot gui
+
+floating_modifier $mod
+bindsym $mod+Return  exec --no-startup-id i3-sensible-terminal
+bindsym $mod+Shift+a kill
+bindsym $mod+d       exec --no-startup-id rofi -show drun
+bindsym $mod+Tab     exec --no-startup-id rofi -show window
+
+# j k l m and not h j k l: $mod+h is taken by "split h" below (azerty).
+bindsym $mod+j focus left
+bindsym $mod+k focus down
+bindsym $mod+l focus up
+bindsym $mod+m focus right
+bindsym $mod+Left  focus left
+bindsym $mod+Down  focus down
+bindsym $mod+Up    focus up
+bindsym $mod+Right focus right
+bindsym $mod+Shift+j move left
+bindsym $mod+Shift+k move down
+bindsym $mod+Shift+l move up
+bindsym $mod+Shift+m move right
+bindsym $mod+Shift+Left  move left
+bindsym $mod+Shift+Down  move down
+bindsym $mod+Shift+Up    move up
+bindsym $mod+Shift+Right move right
+
+bindsym $mod+h           split h
+bindsym $mod+v           split v
+bindsym $mod+f           fullscreen toggle
+bindsym $mod+s           layout stacking
+bindsym $mod+z           layout tabbed
+bindsym $mod+e           layout toggle split
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space       focus mode_toggle
+bindsym $mod+q           focus parent
+
+bindsym $mod+ampersand   workspace number $ws1
+bindsym $mod+eacute      workspace number $ws2
+bindsym $mod+quotedbl    workspace number $ws3
+bindsym $mod+apostrophe  workspace number $ws4
+bindsym $mod+parenleft   workspace number $ws5
+bindsym $mod+minus       workspace number $ws6
+bindsym $mod+egrave      workspace number $ws7
+bindsym $mod+underscore  workspace number $ws8
+bindsym $mod+ccedilla    workspace number $ws9
+bindsym $mod+agrave      workspace number $ws10
+
+bindsym $mod+Shift+ampersand   move container to workspace number $ws1
+bindsym $mod+Shift+eacute      move container to workspace number $ws2
+bindsym $mod+Shift+quotedbl    move container to workspace number $ws3
+bindsym $mod+Shift+apostrophe  move container to workspace number $ws4
+bindsym $mod+Shift+parenleft   move container to workspace number $ws5
+bindsym $mod+Shift+minus       move container to workspace number $ws6
+bindsym $mod+Shift+egrave      move container to workspace number $ws7
+bindsym $mod+Shift+underscore  move container to workspace number $ws8
+bindsym $mod+Shift+ccedilla    move container to workspace number $ws9
+bindsym $mod+Shift+agrave      move container to workspace number $ws10
+
+# drop-down scratchpad on ² (AZERTY)
+for_window [instance="quake"]              move scratchpad, floating enable, resize set 1200 700, move position center
+exec --no-startup-id alacritty --class Alacritty,quake
+bindsym $mod+twosuperior [instance="quake"] scratchpad show, move position center
+
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r restart
+bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Yes, exit i3' 'i3-msg exit'"
+
+mode "resize" {
+        bindsym j resize shrink width  10 px or 10 ppt
+        bindsym k resize grow   height 10 px or 10 ppt
+        bindsym l resize shrink height 10 px or 10 ppt
+        bindsym m resize grow   width  10 px or 10 ppt
+        bindsym Left  resize shrink width  10 px or 10 ppt
+        bindsym Down  resize grow   height 10 px or 10 ppt
+        bindsym Up    resize shrink height 10 px or 10 ppt
+        bindsym Right resize grow   width  10 px or 10 ppt
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+        bindsym $mod+r mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# no bar { } block: polybar replaces i3bar

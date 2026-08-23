@@ -1,0 +1,13 @@
+configuration {
+    modi:            "drun,run,window";
+    show-icons:      true;
+    icon-theme:      "Papirus";
+    display-drun:    " apps";
+    display-run:     " run";
+    display-window:  " windows";
+    drun-display-format: "{name}";
+    font:            "MesloLGS NF 11";
+    kb-cancel:       "Escape,MousePrimary";
+}
+
+@theme "~/.config/rofi/theme.rasi"

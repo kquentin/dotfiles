@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# requires i3lock, imagemagick (convert), xrandr.
+
+set -euo pipefail
+
+readonly CACHE_DIR="${HOME}/.cache/lock"
+readonly NITROGEN_CFG="${HOME}/.config/nitrogen/bg-saved.cfg"
+readonly PANEL=260
+readonly THEME_BACKGROUND="0f1a20"
+
+# nitrogen --restore sets this at i3 startup.
+wallpaper=$(grep -m1 '^file=' "${NITROGEN_CFG}" 2>/dev/null) || true
+wallpaper="${wallpaper#file=}"
+
+geometry=$(xrandr --current | grep -m1 ' connected primary ' | grep -oE '[0-9]+x[0-9]+' || true)
+
+# lock anyway
+if [[ ! -f "${wallpaper}" || -z "${geometry}" ]]; then
+  printf '%s\n' "lock: no usable wallpaper or resolution, locking on a flat background" >&2
+  exec i3lock -c "${THEME_BACKGROUND}" -f -e -n
+fi
+
+key=$(printf '%s|%s|%s|%s' "${wallpaper}" "$(stat -c %Y "${wallpaper}")" "${geometry}" "${PANEL}" | md5sum | cut -c1-16)
+readonly LOCK_IMG="${CACHE_DIR}/${key}.png"
+
+if [[ ! -f "${LOCK_IMG}" ]]; then
+  mkdir -p "${CACHE_DIR}"
+  convert "${wallpaper}" \
+    -resize "${geometry}^" -gravity center -extent "${geometry}" \
+    \( -size "${PANEL}x${PANEL}" xc:none \
+       -stroke '#c8d0d5' -strokewidth 2 -fill none \
+       -draw "rectangle 1,1 $((PANEL - 2)),$((PANEL - 2))" \) \
+    -gravity center -composite \
+    "${LOCK_IMG}"
+fi
+
+exec i3lock -i "${LOCK_IMG}" -f -e -n
